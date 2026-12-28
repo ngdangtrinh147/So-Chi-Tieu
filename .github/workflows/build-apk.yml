@@ -24,6 +24,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Sửa lỗi ký tự thoát trong src
+        run: |
+          find src -type f \( -name "*.js" -o -name "*.jsx" \) -exec sed -i 's/\\`/`/g; s/\\\$/$/g' {} +
+
       - name: Cài thư viện & Build Web
         run: |
           npm ci || npm install
