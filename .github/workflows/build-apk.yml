@@ -41,7 +41,9 @@ jobs:
       - name: Tạo icon Android (nếu có assets/icon.png)
         run: |
           if [ -f "assets/icon.png" ]; then
-            npx capacitor-assets generate --android
+            npx --yes @capacitor/assets generate --android --iconBackgroundColor '#10b981' --iconBackgroundColorDark '#0f172a'
+          else
+            echo "Không có assets/icon.png, bỏ qua tạo icon."
           fi
 
       - name: Biên dịch APK Debug
