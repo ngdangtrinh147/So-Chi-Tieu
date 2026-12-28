@@ -1,4 +1,3 @@
-```react
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Home,
@@ -11,7 +10,6 @@ import {
   Eye,
   EyeOff,
   Search,
-  Filter,
   ArrowUpRight,
   ArrowDownLeft,
   ArrowLeftRight,
@@ -37,7 +35,6 @@ import {
   ChevronRight,
   AlertCircle,
   CheckCircle2,
-  Calendar,
   CreditCard,
   Banknote,
   Smartphone,
@@ -201,7 +198,7 @@ const formatDateLabel = (isoString) => {
   const d = String(date.getDate()).padStart(2, '0');
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const y = date.getFullYear();
-  return d + '/' + m + '/' + y;
+  return `${d}/${m}/${y}`;
 };
 
 const formatTime = (isoString) => {
@@ -222,7 +219,6 @@ const CategoryIcon = ({ name, className = 'w-5 h-5' }) => {
 
 // --- COMPONENT CHÍNH ---
 export default function App() {
-  // Quản lý Theme Dark/Light
   const [darkMode, setDarkMode] = useState(() => {
     try {
       const saved = localStorage.getItem('sct_dark_mode');
@@ -230,7 +226,6 @@ export default function App() {
     } catch { return false; }
   });
 
-  // Quản lý Ẩn/Hiện số dư
   const [hideBalance, setHideBalance] = useState(() => {
     try {
       const saved = localStorage.getItem('sct_hide_balance');
@@ -238,7 +233,6 @@ export default function App() {
     } catch { return false; }
   });
 
-  // Dữ liệu cốt lõi
   const [transactions, setTransactions] = useState(() => {
     try {
       const saved = localStorage.getItem('sct_transactions');
@@ -260,22 +254,19 @@ export default function App() {
     } catch { return INITIAL_BUDGETS; }
   });
 
-  // Điều hướng & Modal
-  const [activeTab, setActiveTab] = useState('dashboard'); // dashboard | history | analytics | wallets
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
   const [editingWallet, setEditingWallet] = useState(null);
   const [isBudgetModalOpen, setIsBudgetModalOpen] = useState(false);
 
-  // Toast thông báo
   const [toast, setToast] = useState(null);
   const showToast = (message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 2800);
   };
 
-  // Lưu vào localStorage
   useEffect(() => {
     localStorage.setItem('sct_dark_mode', JSON.stringify(darkMode));
     if (darkMode) {
@@ -301,7 +292,6 @@ export default function App() {
     localStorage.setItem('sct_budgets', JSON.stringify(budgets));
   }, [budgets]);
 
-  // Thêm các thẻ meta chuẩn PWA
   useEffect(() => {
     document.title = 'Sổ Chi Tiêu - Quản lý tài chính cá nhân';
     const setMeta = (name, content) => {
@@ -319,7 +309,6 @@ export default function App() {
     setMeta('apple-mobile-web-app-title', 'Sổ Chi Tiêu');
   }, [darkMode]);
 
-  // Tính toán số dư từng ví tự động
   const walletsWithBalance = useMemo(() => {
     return wallets.map(w => {
       let bal = Number(w.initialBalance) || 0;
@@ -340,7 +329,6 @@ export default function App() {
     [walletsWithBalance]
   );
 
-  // Tháng hiện tại cho Dashboard
   const now = new Date();
   const currentMonth = now.getMonth();
   const currentYear = now.getFullYear();
@@ -364,7 +352,6 @@ export default function App() {
     return { income, expense, net: income - expense, byCategory };
   }, [transactions, currentMonth, currentYear]);
 
-  // Mở modal thêm / sửa giao dịch
   const openAddTx = () => {
     setEditingTx(null);
     setIsTxModalOpen(true);
@@ -398,12 +385,9 @@ export default function App() {
   return (
     <div className={darkMode ? 'dark' : ''}>
       <div className="min-h-screen bg-slate-200 dark:bg-slate-950 flex justify-center transition-colors duration-300 font-sans">
-        {/* Khung điện thoại chuẩn Mobile-first (căn giữa trên Desktop) */}
         <div className="w-full max-w-md min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 relative shadow-2xl flex flex-col overflow-x-hidden">
-          
-          {/* Toast Thông báo */}
           {toast && (
-            <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[380px] animate-bounce-short">
+            <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[380px]">
               <div className={`flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg text-sm font-medium backdrop-blur-md ${
                 toast.type === 'error'
                   ? 'bg-rose-600/95 text-white'
@@ -417,7 +401,6 @@ export default function App() {
             </div>
           )}
 
-          {/* NỘI DUNG TỪNG MÀN HÌNH */}
           <main className="flex-1 pb-24">
             {activeTab === 'dashboard' && (
               <DashboardScreen
@@ -479,23 +462,11 @@ export default function App() {
             )}
           </main>
 
-          {/* THANH ĐIỀU HƯỚNG DƯỚI (Bottom Navigation Bar) + FAB */}
           <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 px-3 pb-3 pt-1">
             <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 rounded-3xl shadow-xl shadow-slate-900/10 px-2 py-2 flex items-center justify-around relative">
-              <NavButton
-                active={activeTab === 'dashboard'}
-                onClick={() => setActiveTab('dashboard')}
-                icon={Home}
-                label="Tổng quan"
-              />
-              <NavButton
-                active={activeTab === 'history'}
-                onClick={() => setActiveTab('history')}
-                icon={History}
-                label="Lịch sử"
-              />
+              <NavButton active={activeTab === 'dashboard'} onClick={() => setActiveTab('dashboard')} icon={Home} label="Tổng quan" />
+              <NavButton active={activeTab === 'history'} onClick={() => setActiveTab('history')} icon={History} label="Lịch sử" />
 
-              {/* Nút FAB (+) Nổi ở chính giữa */}
               <div className="w-16 flex justify-center">
                 <button
                   onClick={openAddTx}
@@ -506,22 +477,11 @@ export default function App() {
                 </button>
               </div>
 
-              <NavButton
-                active={activeTab === 'analytics'}
-                onClick={() => setActiveTab('analytics')}
-                icon={PieChartIcon}
-                label="Báo cáo"
-              />
-              <NavButton
-                active={activeTab === 'wallets'}
-                onClick={() => setActiveTab('wallets')}
-                icon={Wallet}
-                label="Ví & Cài đặt"
-              />
+              <NavButton active={activeTab === 'analytics'} onClick={() => setActiveTab('analytics')} icon={PieChartIcon} label="Báo cáo" />
+              <NavButton active={activeTab === 'wallets'} onClick={() => setActiveTab('wallets')} icon={Wallet} label="Ví & Cài đặt" />
             </div>
           </nav>
 
-          {/* Modal Thêm / Sửa Giao Dịch */}
           {isTxModalOpen && (
             <TransactionModal
               initialData={editingTx}
@@ -533,7 +493,6 @@ export default function App() {
             />
           )}
 
-          {/* Modal Thêm / Sửa Ví */}
           {isWalletModalOpen && (
             <WalletModal
               initialData={editingWallet}
@@ -562,7 +521,6 @@ export default function App() {
             />
           )}
 
-          {/* Modal Cài đặt Ngân sách */}
           {isBudgetModalOpen && (
             <BudgetModal
               budgets={budgets}
@@ -580,7 +538,6 @@ export default function App() {
   );
 }
 
-// --- NÚT NAVIGATION ---
 function NavButton({ active, onClick, icon: Icon, label }) {
   return (
     <button
@@ -597,7 +554,6 @@ function NavButton({ active, onClick, icon: Icon, label }) {
   );
 }
 
-// --- MÀN HÌNH 1: TỔNG QUAN (DASHBOARD) ---
 function DashboardScreen({
   darkMode, setDarkMode, hideBalance, setHideBalance,
   totalBalance, currentMonthStats, budgets, transactions, wallets, onEditTx, onViewAll
@@ -631,7 +587,6 @@ function DashboardScreen({
 
   return (
     <div className="p-4 space-y-5">
-      {/* Header */}
       <header className="flex items-center justify-between pt-2">
         <div>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">{greeting} 👋</p>
@@ -660,7 +615,6 @@ function DashboardScreen({
         </div>
       </header>
 
-      {/* Card Số dư chính */}
       <section className="rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white p-5 shadow-lg shadow-emerald-600/20 relative overflow-hidden">
         <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 blur-xl" />
         <div className="absolute -left-6 -bottom-10 w-28 h-28 rounded-full bg-black/10 blur-xl" />
@@ -695,7 +649,6 @@ function DashboardScreen({
         </div>
       </section>
 
-      {/* Thanh tiến độ Ngân sách tháng */}
       <section className="bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70 shadow-sm">
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-semibold">Ngân sách tháng này</span>
@@ -717,7 +670,6 @@ function DashboardScreen({
         </p>
       </section>
 
-      {/* Giao dịch gần nhất */}
       <section>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-base font-bold">Giao dịch gần đây</h2>
@@ -751,7 +703,6 @@ function DashboardScreen({
   );
 }
 
-// --- ITEM GIAO DỊCH ---
 function TransactionItem({ tx, wallets, hideBalance, onClick }) {
   const wallet = wallets.find(w => w.id === tx.walletId);
   const toWallet = wallets.find(w => w.id === tx.toWalletId);
@@ -768,7 +719,7 @@ function TransactionItem({ tx, wallets, hideBalance, onClick }) {
       <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
         isTransfer
           ? 'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
-          : (cat?.bg || 'bg-slate-100 dark:bg-slate-700') + ' ' + (cat?.text || 'text-slate-600')
+          : `${cat?.bg || 'bg-slate-100 dark:bg-slate-700'} ${cat?.text || 'text-slate-600'}`
       }`}>
         {isTransfer ? <ArrowLeftRight className="w-5 h-5" /> : <CategoryIcon name={cat?.icon} />}
       </div>
@@ -800,13 +751,12 @@ function TransactionItem({ tx, wallets, hideBalance, onClick }) {
   );
 }
 
-// --- MÀN HÌNH 2: LỊCH SỬ & TÌM KIẾM ---
 function HistoryScreen({ transactions, wallets, hideBalance, onEditTx }) {
   const [search, setSearch] = useState('');
-  const [filterType, setFilterType] = useState('all'); // all | expense | income | transfer
+  const [filterType, setFilterType] = useState('all');
   const [filterWallet, setFilterWallet] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
-  const [monthOffset, setMonthOffset] = useState(0); // 0 = tháng hiện tại
+  const [monthOffset, setMonthOffset] = useState(0);
 
   const selectedDate = new Date();
   selectedDate.setDate(1);
@@ -832,7 +782,6 @@ function HistoryScreen({ transactions, wallets, hideBalance, onEditTx }) {
       .sort((a, b) => new Date(b.date) - new Date(a.date));
   }, [transactions, selMonth, selYear, filterType, filterWallet, filterCategory, search]);
 
-  // Nhóm theo ngày
   const grouped = useMemo(() => {
     const groups = {};
     filtered.forEach(t => {
@@ -864,7 +813,6 @@ function HistoryScreen({ transactions, wallets, hideBalance, onEditTx }) {
         </div>
       </header>
 
-      {/* Thanh tìm kiếm */}
       <div className="relative">
         <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
         <input
@@ -876,9 +824,8 @@ function HistoryScreen({ transactions, wallets, hideBalance, onEditTx }) {
         />
       </div>
 
-      {/* Bộ lọc nhanh */}
       <div className="space-y-2">
-        <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+        <div className="flex gap-1.5 overflow-x-auto pb-1">
           {[
             { id: 'all', label: 'Tất cả' },
             { id: 'expense', label: 'Chi tiêu' },
@@ -920,7 +867,6 @@ function HistoryScreen({ transactions, wallets, hideBalance, onEditTx }) {
         </div>
       </div>
 
-      {/* Danh sách nhóm theo ngày */}
       <div className="space-y-4">
         {grouped.length === 0 ? (
           <div className="text-center py-12 bg-white dark:bg-slate-800 rounded-3xl border border-dashed border-slate-200 dark:border-slate-700 text-slate-400 text-sm">
@@ -955,9 +901,8 @@ function HistoryScreen({ transactions, wallets, hideBalance, onEditTx }) {
   );
 }
 
-// --- MÀN HÌNH 3: BÁO CÁO & THỐNG KÊ ---
 function AnalyticsScreen({ transactions, hideBalance, darkMode }) {
-  const [period, setPeriod] = useState('month'); // week | month | year
+  const [period, setPeriod] = useState('month');
 
   const filteredExpenses = useMemo(() => {
     const now = new Date();
@@ -981,7 +926,6 @@ function AnalyticsScreen({ transactions, hideBalance, darkMode }) {
     [filteredExpenses]
   );
 
-  // Dữ liệu biểu đồ tròn (Donut Chart)
   const pieData = useMemo(() => {
     const map = {};
     filteredExpenses.forEach(t => {
@@ -1000,7 +944,6 @@ function AnalyticsScreen({ transactions, hideBalance, darkMode }) {
       .sort((a, b) => b.value - a.value);
   }, [filteredExpenses, totalExpense]);
 
-  // Dữ liệu biểu đồ cột 6 tháng gần nhất
   const barData = useMemo(() => {
     const now = new Date();
     const result = [];
@@ -1019,8 +962,8 @@ function AnalyticsScreen({ transactions, hideBalance, darkMode }) {
       });
       result.push({
         name: `T${m + 1}`,
-        Thu: Math.round(income / 1000000 * 10) / 10, // triệu đồng
-        Chi: Math.round(expense / 1000000 * 10) / 10,
+        Thu: Math.round((income / 1000000) * 10) / 10,
+        Chi: Math.round((expense / 1000000) * 10) / 10,
       });
     }
     return result;
@@ -1032,7 +975,6 @@ function AnalyticsScreen({ transactions, hideBalance, darkMode }) {
         <h1 className="text-xl font-bold">Báo cáo & Thống kê</h1>
       </header>
 
-      {/* Chọn kỳ báo cáo */}
       <div className="grid grid-cols-3 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-2xl">
         {[
           { id: 'week', label: '7 ngày' },
@@ -1053,7 +995,6 @@ function AnalyticsScreen({ transactions, hideBalance, darkMode }) {
         ))}
       </div>
 
-      {/* Biểu đồ tròn phân bổ chi tiêu */}
       <section className="bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70 shadow-sm">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-sm font-bold">Phân bổ chi tiêu</h2>
@@ -1115,7 +1056,6 @@ function AnalyticsScreen({ transactions, hideBalance, darkMode }) {
         )}
       </section>
 
-      {/* Biểu đồ cột Thu vs Chi 6 tháng */}
       <section className="bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70 shadow-sm">
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-bold">Thu vs. Chi (6 tháng)</h2>
@@ -1151,7 +1091,6 @@ function AnalyticsScreen({ transactions, hideBalance, darkMode }) {
   );
 }
 
-// --- MÀN HÌNH 4: VÍ, NGÂN SÁCH & CÀI ĐẶT ---
 function WalletsSettingsScreen({
   walletsWithBalance, budgets, currentMonthStats, hideBalance, transactions,
   onAddWallet, onEditWallet, onOpenBudget, onImportData, onResetMock, showToast
@@ -1177,7 +1116,7 @@ function WalletsSettingsScreen({
       const typeLabel = t.type === 'income' ? 'Thu' : t.type === 'expense' ? 'Chi' : 'Chuyển';
       return `"${t.date}","${typeLabel}",${t.amount},"${cat}","${(t.note || '').replace(/"/g, '""')}"`;
     }).join('\n');
-    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([`\uFEFF${header}${rows}`], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -1209,7 +1148,6 @@ function WalletsSettingsScreen({
         <h1 className="text-xl font-bold">Ví & Cài đặt</h1>
       </header>
 
-      {/* Danh sách ví */}
       <section>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-sm font-bold text-slate-600 dark:text-slate-300">Tài khoản & Ví</h2>
@@ -1241,7 +1179,6 @@ function WalletsSettingsScreen({
         </div>
       </section>
 
-      {/* Ngân sách tháng */}
       <section className="bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold">Hạn mức chi tiêu tháng</h2>
@@ -1279,7 +1216,6 @@ function WalletsSettingsScreen({
         </div>
       </section>
 
-      {/* Sao lưu & Dữ liệu */}
       <section className="bg-white dark:bg-slate-800 rounded-3xl p-4 border border-slate-100 dark:border-slate-700/70 shadow-sm space-y-2.5">
         <h2 className="text-sm font-bold mb-2">Dữ liệu & Sao lưu</h2>
         <button onClick={exportJSON} className="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-700/60 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-medium transition">
@@ -1304,7 +1240,6 @@ function WalletsSettingsScreen({
   );
 }
 
-// --- MODAL THÊM / SỬA GIAO DỊCH ---
 function TransactionModal({ initialData, wallets, onClose, onSave, onDelete, showToast }) {
   const [type, setType] = useState(initialData?.type || 'expense');
   const [amountStr, setAmountStr] = useState(initialData ? formatInputNumber(initialData.amount) : '');
@@ -1320,7 +1255,7 @@ function TransactionModal({ initialData, wallets, onClose, onSave, onDelete, sho
     if (type !== 'transfer' && !categories.find(c => c.id === categoryId)) {
       setCategoryId(categories[0].id);
     }
-  }, [type]);
+  }, [type, categories, categoryId]);
 
   const handleQuickAmount = (val) => {
     const current = parseInputNumber(amountStr);
@@ -1352,8 +1287,7 @@ function TransactionModal({ initialData, wallets, onClose, onSave, onDelete, sho
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 backdrop-blur-xs">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl max-h-[92vh] overflow-y-auto shadow-2xl animate-slide-up">
-        {/* Header modal */}
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl max-h-[92vh] overflow-y-auto shadow-2xl">
         <div className="sticky top-0 bg-white dark:bg-slate-900 px-5 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between z-10">
           <h2 className="text-lg font-bold">{initialData ? 'Sửa giao dịch' : 'Thêm giao dịch'}</h2>
           <div className="flex items-center gap-1">
@@ -1373,7 +1307,6 @@ function TransactionModal({ initialData, wallets, onClose, onSave, onDelete, sho
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-5">
-          {/* Segmented Control */}
           <div className="grid grid-cols-3 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
             {[
               { id: 'expense', label: 'Chi tiêu', activeClass: 'bg-rose-500 text-white' },
@@ -1385,7 +1318,7 @@ function TransactionModal({ initialData, wallets, onClose, onSave, onDelete, sho
                 type="button"
                 onClick={() => setType(tab.id)}
                 className={`py-2 rounded-xl text-xs font-bold transition ${
-                  type === tab.id ? tab.activeClass + ' shadow-sm' : 'text-slate-500 dark:text-slate-400'
+                  type === tab.id ? `${tab.activeClass} shadow-sm` : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 {tab.label}
@@ -1393,7 +1326,6 @@ function TransactionModal({ initialData, wallets, onClose, onSave, onDelete, sho
             ))}
           </div>
 
-          {/* Ô nhập số tiền */}
           <div>
             <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Số tiền (VNĐ)</label>
             <div className="relative">
@@ -1414,7 +1346,6 @@ function TransactionModal({ initialData, wallets, onClose, onSave, onDelete, sho
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-lg font-bold text-slate-400">đ</span>
             </div>
 
-            {/* Phím gợi ý nhanh */}
             <div className="flex gap-1.5 overflow-x-auto pt-2.5 pb-1">
               {QUICK_AMOUNTS.map(q => (
                 <button
@@ -1429,7 +1360,6 @@ function TransactionModal({ initialData, wallets, onClose, onSave, onDelete, sho
             </div>
           </div>
 
-          {/* Chọn danh mục */}
           {type !== 'transfer' && (
             <div>
               <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-2">Danh mục</label>
@@ -1458,7 +1388,6 @@ function TransactionModal({ initialData, wallets, onClose, onSave, onDelete, sho
             </div>
           )}
 
-          {/* Chọn Ví */}
           <div className="grid grid-cols-1 gap-3">
             <div>
               <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">
@@ -1487,7 +1416,6 @@ function TransactionModal({ initialData, wallets, onClose, onSave, onDelete, sho
             )}
           </div>
 
-          {/* Ngày giờ & Ghi chú */}
           <div className="grid grid-cols-1 gap-3">
             <div>
               <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-1">Ngày giờ</label>
@@ -1523,7 +1451,6 @@ function TransactionModal({ initialData, wallets, onClose, onSave, onDelete, sho
   );
 }
 
-// --- MODAL THÊM / SỬA VÍ ---
 function WalletModal({ initialData, onClose, onSave, onDelete }) {
   const [name, setName] = useState(initialData?.name || '');
   const [initialBalanceStr, setInitialBalanceStr] = useState(initialData ? formatInputNumber(initialData.initialBalance) : '0');
@@ -1556,11 +1483,11 @@ function WalletModal({ initialData, onClose, onSave, onDelete }) {
           <h2 className="text-lg font-bold">{initialData ? 'Sửa ví' : 'Thêm ví mới'}</h2>
           <div className="flex items-center gap-1">
             {initialData && (
-              <button onClick={() => onDelete(initialData.id)} className="p-2 text-rose-500 rounded-full hover:bg-rose-50 dark:hover:bg-rose-900/30">
+              <button type="button" onClick={() => onDelete(initialData.id)} className="p-2 text-rose-500 rounded-full hover:bg-rose-50 dark:hover:bg-rose-900/30">
                 <Trash2 className="w-5 h-5" />
               </button>
             )}
-            <button onClick={onClose} className="p-2 text-slate-400 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button type="button" onClick={onClose} className="p-2 text-slate-400 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
               <X className="w-5 h-5" />
             </button>
           </div>
@@ -1629,7 +1556,6 @@ function WalletModal({ initialData, onClose, onSave, onDelete }) {
   );
 }
 
-// --- MODAL CÀI ĐẶT NGÂN SÁCH ---
 function BudgetModal({ budgets, onClose, onSave }) {
   const [totalStr, setTotalStr] = useState(formatInputNumber(budgets.total || 0));
   const [catBudgets, setCatBudgets] = useState(() => {
@@ -1658,7 +1584,7 @@ function BudgetModal({ budgets, onClose, onSave }) {
       <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl max-h-[85vh] overflow-y-auto shadow-2xl">
         <div className="sticky top-0 bg-white dark:bg-slate-900 px-5 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <h2 className="text-lg font-bold">Cài đặt ngân sách tháng</h2>
-          <button onClick={onClose} className="p-2 text-slate-400 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+          <button type="button" onClick={onClose} className="p-2 text-slate-400 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -1705,4 +1631,3 @@ function BudgetModal({ budgets, onClose, onSave }) {
     </div>
   );
 }
-```
